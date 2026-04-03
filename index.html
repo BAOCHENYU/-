@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>漂流瓶 · 书信留言</title>
+  <meta name="description" content="用漂流瓶写信、捞信、留言。分享生活、排解郁闷。" />
+  <style>
+    :root{
+      --bg0:#f8fcff;
+      --bg1:#eef8ff;
+      --ink:#15324a;
+      --muted:#55748f;
+      --paper:#ffffffee;
+      --card:#ffffffc9;
+      --line:#d8e9f7;
+      --foam:#ffffff;
+      --sea1:#bfe8ff;
+      --sea2:#8fd1ff;
+      --sea3:#5ab7f2;
+      --accent:#ff8aa5;
+      --accent2:#ffd37a;
+      --ok:#33a06f;
+      --shadow: 0 18px 50px rgba(21,50,74,.12);
+      --radius: 18px;
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-rounded, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: radial-gradient(1200px 520px at 50% 0%, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+    .noise{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.08;
+      mix-blend-mode:multiply;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(0,0,0,.04), rgba(0,0,0,.04) 1px, transparent 1px, transparent 3px),
+        repeating-linear-gradient(90deg, rgba(0,0,0,.03), rgba(0,0,0,.03) 1px, transparent 1px, transparent 4px);
+      filter: blur(.2px);
+    }
+
+    .wrap{
+      position:relative;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 22px 18px 44px;
+    }
+
+    header{
+      position:relative;
+      z-index:2;
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+      justify-content:space-between;
+      margin-top: 6px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      user-select:none;
+    }
+    .brand .mark{
+      width:42px;
+      height:42px;
+      border-radius:14px;
+      background: linear-gradient(180deg, #ffffff, #f2fbff);
+      box-shadow: 0 10px 22px rgba(21,50,74,.10);
+      display:grid;
+      place-items:center;
+      border: 1px solid rgba(21,50,74,.06);
+    }
+    .brand h1{
+      margin:0;
+      font-size: 1.18rem;
+      letter-spacing:-.02em;
+      font-weight: 740;
+    }
+    .brand p{
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size:.9rem;
+      line-height:1.35;
+      max-width: 42ch;
+    }
+
+    .topActions{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      padding-top: 2px;
+    }
+    button, .chip{
+      appearance:none;
+      border: 1px solid rgba(21,50,74,.14);
+      background: linear-gradient(180deg, #ffffffcc, #ffffffa8);
+      color: var(--ink);
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-size: .95rem;
+      cursor:pointer;
+      box-shadow: 0 10px 18px rgba(21,50,74,.08);
+      backdrop-filter: blur(8px);
+      transition: transform .14s ease, box-shadow .14s ease, filter .14s ease;
+    }
+    button:hover{ transform: translateY(-1px); box-shadow: 0 14px 26px rgba(21,50,74,.12); }
+    button:active{ transform: translateY(0px) scale(.99); }
+    button.primary{
+      border-color: rgba(21,50,74,.10);
+      background: linear-gradient(180deg, #fff3f7, #ffe6ef);
+    }
+    button.secondary{
+      background: linear-gradient(180deg, #fffaf0, #fff1d2);
+    }
+    button.ghost{
+      background: linear-gradient(180deg, #ffffffa0, #ffffff72);
+    }
+    button:disabled{
+      opacity: .55;
+      cursor:not-allowed;
+      box-shadow:none;
+      transform:none;
+    }
+    .chip{
+      cursor:default;
+      font-size:.86rem;
+      color: var(--muted);
+      box-shadow:none;
+    }
+
+    .grid{
+      position:relative;
+      z-index:2;
+      margin-top: 18px;
+      display:grid;
+      gap:14px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 920px){
+      .grid{ grid-template-columns: 1.05fr .95fr; gap:16px; }
+    }
+
+    .card{
+      border-radius: var(--radius);
+      background: var(--card);
+      border: 1px solid rgba(21,50,74,.10);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      overflow:hidden;
+    }
+    .cardHead{
+      padding: 14px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      border-bottom: 1px solid rgba(21,50,74,.08);
+      background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.40));
+    }
+    .cardHead h2{
+      margin:0;
+      font-size: .95rem;
+      letter-spacing: .04em;
+      color: var(--muted);
+      font-weight: 750;
+      text-transform: uppercase;
+    }
+    .cardBody{ padding: 14px 16px 16px; }
+
+    .scene{
+      position:relative;
+      min-height: 340px;
+    }
+    @media (min-width: 920px){
+      .scene{ min-height: 420px; }
+    }
+    .sea{
+      position:absolute;
+      inset: 0;
+      overflow:hidden;
+      border-radius: var(--radius);
+    }
+    .sea .wave{
+      position:absolute;
+      left: -10%;
+      right: -10%;
+      height: 56%;
+      bottom: -6%;
+      background: linear-gradient(180deg, var(--sea1), var(--sea2) 55%, var(--sea3));
+      border-top-left-radius: 46% 80%;
+      border-top-right-radius: 54% 70%;
+      filter: saturate(1.08);
+      transform: rotate(-.35deg);
+      animation: bob 6.4s ease-in-out infinite;
+    }
+    .sea .wave2{
+      height: 44%;
+      bottom: -10%;
+      opacity:.78;
+      background: linear-gradient(180deg, rgba(255,255,255,.35), var(--sea2) 35%, var(--sea3));
+      animation: bob2 7.8s ease-in-out infinite;
+      filter: blur(.2px) saturate(1.05);
+    }
+    .sea .foam{
+      position:absolute;
+      left:-12%;
+      right:-12%;
+      height: 26%;
+      bottom: 29%;
+      background:
+        radial-gradient(20px 10px at 10% 55%, rgba(255,255,255,.88), rgba(255,255,255,0) 70%),
+        radial-gradient(24px 11px at 26% 42%, rgba(255,255,255,.86), rgba(255,255,255,0) 72%),
+        radial-gradient(22px 10px at 42% 60%, rgba(255,255,255,.78), rgba(255,255,255,0) 70%),
+        radial-gradient(18px 9px at 58% 46%, rgba(255,255,255,.78), rgba(255,255,255,0) 70%),
+        radial-gradient(24px 12px at 73% 62%, rgba(255,255,255,.84), rgba(255,255,255,0) 73%),
+        radial-gradient(18px 9px at 87% 50%, rgba(255,255,255,.80), rgba(255,255,255,0) 70%);
+      opacity:.75;
+      filter: blur(.4px);
+      animation: drift 9s ease-in-out infinite;
+      pointer-events:none;
+    }
+    @keyframes bob{
+      0%,100%{ transform: translateY(0px) rotate(-.35deg); }
+      50%{ transform: translateY(10px) rotate(.25deg); }
+    }
+    @keyframes bob2{
+      0%,100%{ transform: translateY(0px) rotate(.22deg); }
+      50%{ transform: translateY(12px) rotate(-.2deg); }
+    }
+    @keyframes drift{
+      0%,100%{ transform: translateX(0px); }
+      50%{ transform: translateX(18px); }
+    }
+
+    .doodles{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      opacity: .95;
+      filter: drop-shadow(0 10px 18px rgba(21,50,74,.12));
+    }
+    .doodle{
+      position:absolute;
+      width: 92px;
+      height: 92px;
+      opacity:.92;
+    }
+    .doodle.star{
+      right: 14px;
+      top: 14px;
+      transform: rotate(6deg);
+    }
+    .doodle.shell{
+      left: 10px;
+      top: 26px;
+      transform: rotate(-8deg);
+      opacity:.9;
+    }
+    .doodle.note{
+      right: 18px;
+      bottom: 16px;
+      width: 108px;
+      height: 108px;
+      opacity:.88;
+      transform: rotate(-6deg);
+    }
+
+    .bottleFloat{
+      position:absolute;
+      left: 50%;
+      bottom: 26%;
+      transform: translateX(-50%);
+      width: min(360px, 88%);
+      display:grid;
+      place-items:center;
+      pointer-events:none;
+    }
+    .bottleFloat .tip{
+      margin-top: 10px;
+      background: rgba(255,255,255,.66);
+      border: 1px solid rgba(21,50,74,.10);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: .9rem;
+      color: var(--muted);
+      backdrop-filter: blur(10px);
+    }
+    .bottleBtnRow{
+      position:absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      display:flex;
+      gap:10px;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      z-index:3;
+    }
+
+    .letterMeta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .mini{
+      font-size:.88rem;
+      color: var(--muted);
+      line-height:1.35;
+    }
+    .divider{
+      height:1px;
+      background: rgba(21,50,74,.10);
+      margin: 12px 0;
+    }
+    .preview{
+      background: linear-gradient(180deg, rgba(255,255,255,.8), rgba(255,255,255,.55));
+      border: 1px solid rgba(21,50,74,.10);
+      border-radius: 16px;
+      padding: 12px 12px;
+      box-shadow: 0 12px 24px rgba(21,50,74,.08);
+    }
+    .preview h3{
+      margin: 0 0 6px;
+      font-size: 1.04rem;
+      letter-spacing:-.01em;
+    }
+    .preview .content{
+      white-space: pre-wrap;
+      line-height: 1.6;
+      color: rgba(21,50,74,.95);
+      font-size: .98rem;
+    }
+    .preview .empty{
+      color: var(--muted);
+      font-size: .95rem;
+      padding: 10px 0 2px;
+    }
+
+    .list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      max-height: 320px;
+      overflow:auto;
+      padding-right: 2px;
+    }
+    .listItem{
+      border-radius: 16px;
+      border: 1px solid rgba(21,50,74,.10);
+      background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.55));
+      padding: 10px 12px;
+      box-shadow: 0 10px 18px rgba(21,50,74,.07);
+      cursor:pointer;
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .listItem:hover{ transform: translateY(-1px); box-shadow: 0 14px 24px rgba(21,50,74,.10); }
+    .listItem .t{
+      margin:0;
+      font-weight: 760;
+      font-size: .98rem;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .tag{
+      font-size:.78rem;
+      color: var(--muted);
+      border: 1px solid rgba(21,50,74,.10);
+      background: rgba(255,255,255,.62);
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space:nowrap;
+    }
+    .listItem .s{
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size:.9rem;
+      line-height:1.35;
+      display:-webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow:hidden;
+    }
+
+    form .row{ margin-top: 10px; }
+    label{
+      display:block;
+      font-size:.86rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input[type="text"], textarea, input[type="email"], input[type="password"]{
+      width:100%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(21,50,74,.14);
+      background: rgba(255,255,255,.70);
+      color: var(--ink);
+      font: inherit;
+      outline: none;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.7);
+      transition: border-color .14s ease, box-shadow .14s ease;
+    }
+    textarea{ min-height: 132px; resize: vertical; line-height:1.6; }
+    input:focus, textarea:focus{
+      border-color: rgba(255,138,165,.55);
+      box-shadow: 0 0 0 4px rgba(255,138,165,.16);
+    }
+    .formActions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top: 12px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .help{
+      font-size:.84rem;
+      color: var(--muted);
+    }
+
+    dialog{
+      border:0;
+      padding:0;
+      border-radius: 20px;
+      max-width: min(760px, calc(100vw - 20px));
+      width: 100%;
+      box-shadow: 0 40px 120px rgba(0,0,0,.26);
+      background: transparent;
+    }
+    dialog::backdrop{
+      background: radial-gradient(700px 360px at 50% 10%, rgba(255,255,255,.66), rgba(7,30,50,.58));
+      backdrop-filter: blur(6px);
+    }
+    .modal{
+      border-radius: 20px;
+      background: rgba(255,255,255,.70);
+      border: 1px solid rgba(21,50,74,.12);
+      overflow:hidden;
+    }
+    .modalHead{
+      padding: 12px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      border-bottom: 1px solid rgba(21,50,74,.10);
+      background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.46));
+    }
+    .modalHead .title{
+      font-weight: 780;
+      letter-spacing:-.01em;
+    }
+    .modalBody{ padding: 14px 14px 16px; }
+    .closeBtn{
+      border-radius: 999px;
+      padding: 8px 10px;
+      font-size:.92rem;
+    }
+
+    .openScene{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 720px){
+      .openScene{ grid-template-columns: 280px 1fr; align-items:start; }
+    }
+    .bottleAnim{
+      border-radius: 18px;
+      border: 1px dashed rgba(21,50,74,.18);
+      background: rgba(255,255,255,.64);
+      padding: 10px;
+      display:grid;
+      place-items:center;
+      min-height: 240px;
+      overflow:hidden;
+    }
+    .bottleSvg{
+      width: 240px;
+      height:auto;
+      transform-origin: 50% 80%;
+      filter: drop-shadow(0 14px 22px rgba(21,50,74,.18));
+    }
+    .opening .bottleSvg{ animation: bottlePop .9s cubic-bezier(.2,.9,.2,1) both; }
+    @keyframes bottlePop{
+      0%{ transform: translateY(18px) rotate(-6deg) scale(.96); opacity:.0; }
+      35%{ opacity:1; }
+      70%{ transform: translateY(-6px) rotate(2deg) scale(1.01); }
+      100%{ transform: translateY(0px) rotate(0deg) scale(1); }
+    }
+    .paper{
+      border-radius: 18px;
+      background: var(--paper);
+      border: 1px solid rgba(21,50,74,.12);
+      box-shadow: 0 18px 40px rgba(21,50,74,.14);
+      padding: 12px 12px 14px;
+      position:relative;
+      overflow:hidden;
+    }
+    .paper::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(transparent 0, transparent 18px, rgba(21,50,74,.035) 18px, rgba(21,50,74,.035) 19px),
+        linear-gradient(90deg, rgba(255,138,165,.18), rgba(255,138,165,.18));
+      background-size: 100% 19px, 2px 100%;
+      background-position: 0 0, 22px 0;
+      opacity:.9;
+      pointer-events:none;
+    }
+    .paperInner{
+      position:relative;
+      padding-left: 22px;
+    }
+    .paper h3{
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      letter-spacing:-.01em;
+    }
+    .paper .meta{
+      font-size:.86rem;
+      color: var(--muted);
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom: 10px;
+    }
+    .paper .text{
+      white-space: pre-wrap;
+      line-height: 1.65;
+      font-size: .98rem;
+      color: rgba(21,50,74,.95);
+      margin-bottom: 10px;
+    }
+    .commentBox{
+      border-top: 1px solid rgba(21,50,74,.10);
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+    .comments{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      max-height: 180px;
+      overflow:auto;
+      padding-right: 2px;
+      margin-bottom: 10px;
+    }
+    .comment{
+      border-radius: 14px;
+      border: 1px solid rgba(21,50,74,.10);
+      background: rgba(255,255,255,.70);
+      padding: 8px 10px;
+    }
+    .comment .who{
+      font-size:.82rem;
+      color: var(--muted);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      margin-bottom: 4px;
+    }
+    .comment .msg{
+      white-space: pre-wrap;
+      line-height:1.55;
+      font-size:.94rem;
+      color: rgba(21,50,74,.95);
+    }
+    .footerNote{
+      margin-top: 10px;
+      color: rgba(21,50,74,.62);
+      font-size: .82rem;
+      line-height: 1.4;
+    }
+    .banner{
+      border-radius: 14px;
+      border: 1px dashed rgba(21,50,74,.22);
+      background: rgba(255,255,255,.55);
+      padding: 10px 12px;
+      font-size: .88rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+    .configGrid{
+      display:grid;
+      gap:10px;
+    }
+    .sr{ position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
+
+    .sketch{
+      filter: url(#pencil);
+    }
+  </style>
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
+            <path d="M20 26c3-8 8-12 12-12s9 4 12 12" stroke="#15324A" stroke-width="3" stroke-linecap="round"/>
+            <path d="M18 26h28c3 0 6 2 6 6v14c0 9-8 16-20 16S12 55 12 46V32c0-4 3-6 6-6Z" fill="#fff" stroke="#15324A" stroke-width="3" />
+            <path d="M26 38c3 2 9 2 12 0" stroke="#FF8AA5" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>漂流瓶 · 书信留言</h1>
+          <p>把心事装进瓶子，丢进海里；也许某个陌生人会捞起它，给你留一句温柔的回信。</p>
+        </div>
+      </div>
+
+      <div class="topActions">
+        <span class="chip" id="countChip">0 个漂流瓶</span>
+        <span class="chip" id="sessionChip">未连接</span>
+        <button class="ghost" id="configBtn" type="button">连接 Supabase</button>
+        <button class="ghost" id="signOutBtn" type="button" disabled>退出登录</button>
+      </div>
+    </header>
+
+    <div class="grid" id="mainGrid">
+      <section class="card scene">
+        <div class="sea" aria-hidden="true">
+          <div class="wave"></div>
+          <div class="wave wave2"></div>
+          <div class="foam"></div>
+
+          <svg class="doodles sketch" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <filter id="pencil">
+                <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="2" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.6" xChannelSelector="R" yChannelSelector="G"/>
+              </filter>
+            </defs>
+          </svg>
+
+          <svg class="doodle star sketch" viewBox="0 0 96 96" aria-hidden="true">
+            <path d="M48 10c4 18 6 21 26 26-18 4-21 7-26 26-4-19-8-22-26-26 19-5 22-8 26-26Z" fill="#FFD37A" stroke="#15324A" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M16 63c7 2 10 5 12 12 2-7 5-10 12-12-7-2-10-5-12-12-2 7-5 10-12 12Z" fill="#FF8AA5" stroke="#15324A" stroke-width="3" stroke-linejoin="round"/>
+          </svg>
+          <svg class="doodle shell sketch" viewBox="0 0 96 96" aria-hidden="true">
+            <path d="M18 58c6-22 19-34 30-34s24 12 30 34c-8 12-18 18-30 18s-22-6-30-18Z" fill="#FFFFFF" stroke="#15324A" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M48 24v52" stroke="#15324A" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+            <path d="M34 28c-1 18 0 32 4 46" stroke="#15324A" stroke-width="3" stroke-linecap="round" opacity=".35"/>
+            <path d="M62 28c1 18 0 32-4 46" stroke="#15324A" stroke-width="3" stroke-linecap="round" opacity=".35"/>
+          </svg>
+          <svg class="doodle note sketch" viewBox="0 0 96 96" aria-hidden="true">
+            <path d="M26 16h34l10 10v54H26V16Z" fill="#fff" stroke="#15324A" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M60 16v12h12" stroke="#15324A" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M34 40h28M34 50h28M34 60h20" stroke="#15324A" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+          </svg>
+        </div>
+
+        <div class="bottleFloat">
+          <svg class="bottleSvg sketch" viewBox="0 0 360 240" aria-hidden="true">
+            <path d="M188 20c0 14 10 20 10 28v8c0 4-3 7-7 7h-22c-4 0-7-3-7-7v-8c0-8 10-14 10-28" fill="#fff" stroke="#15324A" stroke-width="4" stroke-linecap="round"/>
+            <path d="M130 70h100c6 0 10 5 10 11v80c0 36-27 62-60 62s-60-26-60-62V81c0-6 4-11 10-11Z" fill="rgba(255,255,255,.82)" stroke="#15324A" stroke-width="4" />
+            <path d="M154 118h52c4 0 7 3 7 7v28c0 4-3 7-7 7h-52c-4 0-7-3-7-7v-28c0-4 3-7 7-7Z" fill="rgba(255,211,122,.35)" stroke="#15324A" stroke-width="4"/>
+            <path d="M155 133h50" stroke="#15324A" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+            <path d="M145 198c10 10 22 16 35 16s25-6 35-16" stroke="#FF8AA5" stroke-width="4" stroke-linecap="round"/>
+            <path d="M86 190c20 12 52 22 94 22s74-10 94-22" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity=".65"/>
+          </svg>
+          <div class="tip" id="seaTip">连接 Supabase 并登录后，即可与陌生人互相捞瓶、留言。</div>
+        </div>
+
+        <div class="bottleBtnRow">
+          <button class="primary" id="throwBtn" type="button" disabled>扔一个漂流瓶（写信）</button>
+          <button class="secondary" id="fishBtn" type="button" disabled>捞一个漂流瓶（随机·陌生人）</button>
+        </div>
+      </section>
+
+      <aside class="card">
+        <div class="cardHead">
+          <h2>海面上漂着</h2>
+          <button class="ghost" id="refreshBtn" type="button">刷新列表</button>
+        </div>
+        <div class="cardBody">
+          <div id="connectBanner" class="banner">
+            请先点击右上角「连接 Supabase」，填入 Project URL 与 anon key，然后使用匿名登录或邮箱登录。数据库需执行迁移 <code style="font-size:.82rem">010_drift_bottles.sql</code>，并在 Auth 中启用 Anonymous（或仅用邮箱）。
+          </div>
+          <div class="letterMeta">
+            <div class="mini">选择一封信打开阅读，并在信纸上留言（实时同步）。</div>
+            <span class="tag" id="mineTag">服务端：Supabase</span>
+          </div>
+          <div class="divider"></div>
+
+          <div class="preview" id="preview">
+            <h3>还没有打开的漂流瓶</h3>
+            <div class="empty">你可以先扔一个，或者直接捞一个。</div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="list" id="list" aria-label="漂流瓶列表"></div>
+          <div class="footerNote">
+            数据保存在你的 Supabase 项目中；本页仅在浏览器本地保存 URL 与 anon key。请勿把 service_role key 写进网页。
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <dialog id="configDialog" aria-labelledby="configTitle">
+    <div class="modal">
+      <div class="modalHead">
+        <div class="title" id="configTitle">连接 Supabase</div>
+        <button class="closeBtn ghost" id="configClose" type="button">关闭</button>
+      </div>
+      <div class="modalBody">
+        <div class="configGrid">
+          <div class="row" style="margin-top:0">
+            <label for="supabaseUrl">Project URL</label>
+            <input id="supabaseUrl" type="text" autocomplete="off" placeholder="https://xxxx.supabase.co" />
+          </div>
+          <div class="row">
+            <label for="supabaseKey">anon public key</label>
+            <input id="supabaseKey" type="password" autocomplete="off" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." />
+          </div>
+          <div class="mini">配置会保存在本浏览器 localStorage（键名 drift_supabase_url / drift_supabase_anon_key）。</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+            <button class="ghost" type="button" id="clearLocalCfgBtn">清除本地配置</button>
+            <button class="primary" type="button" id="anonSignInBtn">匿名登录并进入海洋</button>
+          </div>
+          <div class="divider" style="margin:6px 0"></div>
+          <div class="mini" style="margin-bottom:6px">或使用邮箱（需在 Supabase Auth 启用 Email）。无需收信验证时，请在 Dashboard → Authentication → Providers → Email 中关闭 <strong>Confirm email</strong>。</div>
+          <div class="row">
+            <label for="emailIn">邮箱</label>
+            <input id="emailIn" type="email" autocomplete="email" placeholder="you@example.com" />
+          </div>
+          <div class="row">
+            <label for="passIn">密码</label>
+            <input id="passIn" type="password" autocomplete="current-password" placeholder="至少 6 位" />
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+            <button class="secondary" type="button" id="emailSignUpBtn">注册</button>
+            <button class="primary" type="button" id="emailSignInBtn">登录</button>
+          </div>
+          <div class="mini" id="configError" style="color:#b4235c;display:none"></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="writeDialog" aria-labelledby="writeTitle">
+    <div class="modal">
+      <div class="modalHead">
+        <div class="title" id="writeTitle">写一封信，塞进漂流瓶</div>
+        <button class="closeBtn ghost" id="writeClose" type="button">关闭</button>
+      </div>
+      <div class="modalBody">
+        <form id="writeForm">
+          <div class="row">
+            <label for="author">署名（可空）</label>
+            <input id="author" type="text" maxlength="24" placeholder="比如：一只想变勇敢的海星" autocomplete="off" />
+          </div>
+          <div class="row">
+            <label for="title">标题（可空）</label>
+            <input id="title" type="text" maxlength="40" placeholder="比如：今天我第一次……" autocomplete="off" />
+          </div>
+          <div class="row">
+            <label for="content">信件内容</label>
+            <textarea id="content" required maxlength="2000" placeholder="讲讲你的经历、分享生活、排解郁闷。这里是安全的海面：慢慢写。"></textarea>
+          </div>
+          <div class="formActions">
+            <div class="help">最多 2000 字。写完后会保存到服务器，并出现在所有在线用户的列表里。</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+              <button class="ghost" type="button" id="writeCancel">取消</button>
+              <button class="primary" type="submit">塞进漂流瓶</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="openDialog" aria-labelledby="openTitle">
+    <div class="modal" id="openModal">
+      <div class="modalHead">
+        <div class="title" id="openTitle">打开漂流瓶</div>
+        <button class="closeBtn ghost" id="openClose" type="button">关闭</button>
+      </div>
+      <div class="modalBody">
+        <div class="openScene">
+          <div class="bottleAnim" id="bottleAnim">
+            <svg class="bottleSvg sketch" viewBox="0 0 360 240" aria-hidden="true">
+              <path d="M188 20c0 14 10 20 10 28v8c0 4-3 7-7 7h-22c-4 0-7-3-7-7v-8c0-8 10-14 10-28" fill="#fff" stroke="#15324A" stroke-width="4" stroke-linecap="round"/>
+              <path d="M130 70h100c6 0 10 5 10 11v80c0 36-27 62-60 62s-60-26-60-62V81c0-6 4-11 10-11Z" fill="rgba(255,255,255,.82)" stroke="#15324A" stroke-width="4" />
+              <path d="M154 118h52c4 0 7 3 7 7v28c0 4-3 7-7 7h-52c-4 0-7-3-7-7v-28c0-4 3-7 7-7Z" fill="rgba(255,211,122,.35)" stroke="#15324A" stroke-width="4"/>
+              <path d="M155 133h50" stroke="#15324A" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+              <path d="M145 198c10 10 22 16 35 16s25-6 35-16" stroke="#FF8AA5" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <div class="mini">瓶塞“啵”地一下弹开，信纸慢慢展开。</div>
+          </div>
+
+          <div class="paper" id="paper">
+            <div class="paperInner">
+              <h3 id="paperTitle">（无标题）</h3>
+              <div class="meta">
+                <span id="paperWho">匿名</span>
+                <span id="paperWhen">—</span>
+              </div>
+              <div class="text" id="paperText"></div>
+
+              <div class="commentBox">
+                <div class="mini" style="margin-bottom:8px">给这封信留一句话</div>
+                <div class="comments" id="comments"></div>
+
+                <form id="commentForm">
+                  <label class="sr" for="commentWho">署名</label>
+                  <input id="commentWho" type="text" maxlength="24" placeholder="署名（可空）" autocomplete="off" />
+                  <div style="height:8px"></div>
+                  <label class="sr" for="commentText">留言</label>
+                  <textarea id="commentText" required maxlength="600" placeholder="写点温柔的话，或认真回应对方的故事（最多 600 字）。" style="min-height:92px"></textarea>
+                  <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px">
+                    <button class="ghost" type="button" id="deleteBottleBtn" hidden>删除此瓶（仅本人）</button>
+                    <button class="ghost" type="button" id="copyBtn">复制信件内容</button>
+                    <button class="primary" type="submit">送出留言</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    const LS_URL = "drift_supabase_url";
+    const LS_KEY = "drift_supabase_anon_key";
+
+    const el = (id) => document.getElementById(id);
+    const countChip = el("countChip");
+    const sessionChip = el("sessionChip");
+    const listEl = el("list");
+    const previewEl = el("preview");
+    const connectBanner = el("connectBanner");
+    const seaTip = el("seaTip");
+
+    const throwBtn = el("throwBtn");
+    const fishBtn = el("fishBtn");
+    const refreshBtn = el("refreshBtn");
+    const configBtn = el("configBtn");
+    const signOutBtn = el("signOutBtn");
+
+    const configDialog = el("configDialog");
+    const configClose = el("configClose");
+    const supabaseUrlIn = el("supabaseUrl");
+    const supabaseKeyIn = el("supabaseKey");
+    const anonSignInBtn = el("anonSignInBtn");
+    const emailSignInBtn = el("emailSignInBtn");
+    const emailSignUpBtn = el("emailSignUpBtn");
+    const emailIn = el("emailIn");
+    const passIn = el("passIn");
+    const clearLocalCfgBtn = el("clearLocalCfgBtn");
+    const configError = el("configError");
+
+    const writeDialog = el("writeDialog");
+    const writeClose = el("writeClose");
+    const writeCancel = el("writeCancel");
+    const writeForm = el("writeForm");
+    const authorIn = el("author");
+    const titleIn = el("title");
+    const contentIn = el("content");
+
+    const openDialog = el("openDialog");
+    const openClose = el("openClose");
+    const openModal = el("openModal");
+    const bottleAnim = el("bottleAnim");
+    const paperTitle = el("paperTitle");
+    const paperWho = el("paperWho");
+    const paperWhen = el("paperWhen");
+    const paperText = el("paperText");
+    const commentsEl = el("comments");
+    const commentForm = el("commentForm");
+    const commentWho = el("commentWho");
+    const commentText = el("commentText");
+    const copyBtn = el("copyBtn");
+    const deleteBottleBtn = el("deleteBottleBtn");
+
+    let supabase = null;
+    let realtimeChannel = null;
+    let currentOpenId = null;
+    let lastRows = [];
+
+    const fmt = (iso) => {
+      try {
+        const d = new Date(iso);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mi = String(d.getMinutes()).padStart(2, "0");
+        return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
+      } catch {
+        return "—";
+      }
+    };
+
+    function escapeHTML(s) {
+      return String(s ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function clip(s, n) {
+      const str = (s ?? "").trim();
+      if (str.length <= n) return str;
+      return str.slice(0, n) + "…";
+    }
+
+    function showCfgErr(msg) {
+      if (!msg) {
+        configError.style.display = "none";
+        configError.textContent = "";
+        return;
+      }
+      configError.style.display = "block";
+      configError.textContent = msg;
+    }
+
+    function loadCfg() {
+      return {
+        url: localStorage.getItem(LS_URL) || "",
+        key: localStorage.getItem(LS_KEY) || ""
+      };
+    }
+
+    function saveCfg(url, key) {
+      localStorage.setItem(LS_URL, url.trim());
+      localStorage.setItem(LS_KEY, key.trim());
+    }
+
+    function clearCfg() {
+      localStorage.removeItem(LS_URL);
+      localStorage.removeItem(LS_KEY);
+    }
+
+    function teardownRealtime() {
+      if (realtimeChannel && supabase) {
+        supabase.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+    }
+
+    function setConnectedUI(on) {
+      connectBanner.style.display = on ? "none" : "block";
+      throwBtn.disabled = !on;
+      fishBtn.disabled = !on;
+      refreshBtn.disabled = !on;
+      signOutBtn.disabled = !on;
+      seaTip.textContent = on
+        ? "点击下方按钮：扔一个瓶，或捞起陌生人的瓶。"
+        : "连接 Supabase 并登录后，即可与陌生人互相捞瓶、留言。";
+    }
+
+    async function getUser() {
+      if (!supabase) return null;
+      const { data: { user } } = await supabase.auth.getUser();
+      return user;
+    }
+
+    function sessionLabel(user) {
+      if (!user) return "未登录";
+      const anon = user.is_anonymous === true || (user.app_metadata && user.app_metadata.provider === "anonymous");
+      const short = (user.id || "").slice(0, 8);
+      return `${anon ? "匿名" : "邮箱"} · ${short}…`;
+    }
+
+    async function applySession(user) {
+      if (!user) {
+        sessionChip.textContent = supabase ? "未登录" : "未连接";
+        setConnectedUI(false);
+        teardownRealtime();
+        lastRows = [];
+        renderList();
+        return;
+      }
+      sessionChip.textContent = sessionLabel(user);
+      setConnectedUI(true);
+      teardownRealtime();
+      realtimeChannel = supabase
+        .channel("drift-realtime")
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "drift_bottles" }, () => refreshList())
+        .on("postgres_changes", { event: "DELETE", schema: "public", table: "drift_bottles" }, () => refreshList())
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "drift_bottle_comments" }, async () => {
+          await refreshList();
+          if (currentOpenId) await loadCommentsIntoModal(currentOpenId);
+        })
+        .subscribe();
+      await refreshList();
+    }
+
+    async function initClient() {
+      const { url, key } = loadCfg();
+      supabaseUrlIn.value = url;
+      supabaseKeyIn.value = key;
+      if (!url || !key) {
+        supabase = null;
+        await applySession(null);
+        return;
+      }
+      supabase = createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } });
+      const { data: { session } } = await supabase.auth.getSession();
+      await applySession(session?.user ?? null);
+      supabase.auth.onAuthStateChange(async (_event, session) => {
+        await applySession(session?.user ?? null);
+      });
+    }
+
+    async function refreshList(selectId = null) {
+      if (!supabase) {
+        lastRows = [];
+        listEl.innerHTML = `<div class="mini">请先连接 Supabase。</div>`;
+        setPreviewEmpty();
+        countChip.textContent = "0 个漂流瓶";
+        return;
+      }
+      const { data, error } = await supabase
+        .from("drift_bottles_public")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(300);
+      if (error) {
+        listEl.innerHTML = `<div class="mini">加载失败：${escapeHTML(error.message)}</div>`;
+        return;
+      }
+      lastRows = data || [];
+      renderList(selectId);
+    }
+
+    function setPreviewEmpty() {
+      previewEl.innerHTML = `
+        <h3>还没有选中的漂流瓶</h3>
+        <div class="empty">连接后列表会同步显示海上的信。</div>
+      `;
+    }
+
+    function setPreviewLetter(row) {
+      const t = (row.title || "").trim() || "（无标题）";
+      const who = (row.author_display_name || "").trim() || "匿名";
+      const snippet = clip(row.content, 120) || "（空白）";
+      const cCount = Number(row.comment_count || 0);
+      previewEl.innerHTML = `
+        <h3>${escapeHTML(t)}</h3>
+        <div class="mini">来自：${escapeHTML(who)} · ${fmt(row.created_at)} · ${cCount} 条留言</div>
+        <div style="height:10px"></div>
+        <div class="content">${escapeHTML(snippet)}</div>
+        <div style="height:12px"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+          <button class="secondary" type="button" id="openFromPreview">打开瓶子读信</button>
+        </div>
+      `;
+      el("openFromPreview")?.addEventListener("click", () => openLetter(row.id));
+    }
+
+    function renderList(selectId = null) {
+      const items = lastRows.slice();
+      countChip.textContent = `${items.length} 个漂流瓶`;
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="mini">海面很安静。先扔一个漂流瓶吧。</div>`;
+        setPreviewEmpty();
+        return;
+      }
+
+      listEl.innerHTML = items.map((it) => {
+        const t = (it.title || "").trim() || "（无标题）";
+        const who = (it.author_display_name || "").trim() || "匿名";
+        const snip = clip(it.content, 46) || "（空白）";
+        const c = Number(it.comment_count || 0);
+        const tag = `${fmt(it.created_at)} · ${c} 留言`;
+        const active = selectId && it.id === selectId ? "style=\"outline:3px solid rgba(255,138,165,.22)\"" : "";
+        return `
+          <div class="listItem" data-id="${escapeHTML(it.id)}" ${active}>
+            <p class="t">
+              <span>${escapeHTML(t)}</span>
+              <span class="tag">${escapeHTML(tag)}</span>
+            </p>
+            <p class="s">来自：${escapeHTML(who)} · ${escapeHTML(snip)}</p>
+          </div>
+        `;
+      }).join("");
+
+      const first = items.find((x) => x.id === selectId) || items[0];
+      setPreviewLetter(first);
+
+      listEl.querySelectorAll(".listItem").forEach((node) => {
+        node.addEventListener("click", () => {
+          const id = node.getAttribute("data-id");
+          const row = lastRows.find((x) => x.id === id);
+          if (!row) return;
+          setPreviewLetter(row);
+          renderList(row.id);
+        });
+      });
+    }
+
+    function openWrite() {
+      authorIn.value = "";
+      titleIn.value = "";
+      contentIn.value = "";
+      writeDialog.showModal();
+      setTimeout(() => contentIn.focus(), 50);
+    }
+
+    function closeWrite() {
+      if (writeDialog.open) writeDialog.close();
+    }
+
+    async function loadCommentsIntoModal(bottleId) {
+      if (!supabase) return;
+      const { data, error } = await supabase
+        .from("drift_bottle_comments")
+        .select("*")
+        .eq("bottle_id", bottleId)
+        .order("created_at", { ascending: true });
+      if (error) {
+        commentsEl.innerHTML = `<div class="mini">留言加载失败：${escapeHTML(error.message)}</div>`;
+        return;
+      }
+      const list = data || [];
+      if (list.length === 0) {
+        commentsEl.innerHTML = `<div class="mini">还没有留言。你可以成为第一个回信的人。</div>`;
+        return;
+      }
+      commentsEl.innerHTML = list.map((c) => {
+        const who = (c.author_display_name || "").trim() || "匿名";
+        return `
+          <div class="comment">
+            <div class="who">
+              <span>${escapeHTML(who)}</span>
+              <span>${escapeHTML(fmt(c.created_at))}</span>
+            </div>
+            <div class="msg">${escapeHTML((c.body || "").trim())}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function openLetter(id) {
+      if (!supabase) return;
+      currentOpenId = id;
+      const row = lastRows.find((x) => x.id === id);
+      let bottle = row;
+      if (!bottle) {
+        const { data, error } = await supabase.from("drift_bottles").select("*").eq("id", id).maybeSingle();
+        if (error || !data) return;
+        bottle = data;
+      }
+
+      paperTitle.textContent = (bottle.title || "").trim() || "（无标题）";
+      paperWho.textContent = (bottle.author_display_name || "").trim()
+        ? `来自：${bottle.author_display_name.trim()}`
+        : "来自：匿名";
+      paperWhen.textContent = fmt(bottle.created_at);
+      paperText.textContent = (bottle.content || "").trim() || "（这封信是空白的，但你依然可以留言。）";
+
+      const user = await getUser();
+      const mine = user && user.id === bottle.author_user_id;
+      deleteBottleBtn.hidden = !mine;
+
+      await loadCommentsIntoModal(id);
+      commentWho.value = "";
+      commentText.value = "";
+
+      bottleAnim.classList.remove("opening");
+      openModal.classList.remove("opening");
+      openDialog.showModal();
+      requestAnimationFrame(() => {
+        bottleAnim.classList.add("opening");
+        openModal.classList.add("opening");
+      });
+      setTimeout(() => commentText.focus(), 260);
+      renderList(id);
+    }
+
+    function closeOpen() {
+      if (openDialog.open) openDialog.close();
+      currentOpenId = null;
+      deleteBottleBtn.hidden = true;
+    }
+
+    configBtn.addEventListener("click", () => {
+      const { url, key } = loadCfg();
+      supabaseUrlIn.value = url;
+      supabaseKeyIn.value = key;
+      showCfgErr("");
+      configDialog.showModal();
+    });
+    configClose.addEventListener("click", () => configDialog.close());
+    configDialog.addEventListener("click", (e) => {
+      const r = configDialog.getBoundingClientRect();
+      const inBox = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!inBox) configDialog.close();
+    });
+
+    clearLocalCfgBtn.addEventListener("click", () => {
+      if (!confirm("清除本机保存的 Supabase URL / anon key？")) return;
+      clearCfg();
+      supabaseUrlIn.value = "";
+      supabaseKeyIn.value = "";
+      teardownRealtime();
+      supabase = null;
+      initClient();
+      showCfgErr("");
+    });
+
+    async function connectThen(fn) {
+      showCfgErr("");
+      const url = supabaseUrlIn.value.trim();
+      const key = supabaseKeyIn.value.trim();
+      if (!url || !key) {
+        showCfgErr("请填写 Project URL 与 anon key。");
+        return;
+      }
+      saveCfg(url, key);
+      await initClient();
+      if (!supabase) {
+        showCfgErr("无法初始化客户端。");
+        return;
+      }
+      await fn();
+    }
+
+    anonSignInBtn.addEventListener("click", async () => {
+      await connectThen(async () => {
+        const { error } = await supabase.auth.signInAnonymously();
+        if (error) {
+          showCfgErr(`匿名登录失败：${error.message}。请在 Supabase Dashboard 启用 Anonymous，或改用下方邮箱登录。`);
+          return;
+        }
+        configDialog.close();
+      });
+    });
+
+    emailSignInBtn.addEventListener("click", async () => {
+      await connectThen(async () => {
+        const email = emailIn.value.trim();
+        const password = passIn.value;
+        if (!email || !password) {
+          showCfgErr("请填写邮箱与密码。");
+          return;
+        }
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) {
+          const msg = /confirm|验证|verified/i.test(error.message)
+            ? "邮箱尚未验证或项目要求收信确认。请在邮件中完成验证，或在 Supabase → Authentication → Providers → Email 关闭 Confirm email。"
+            : error.message;
+          showCfgErr(msg);
+          return;
+        }
+        configDialog.close();
+      });
+    });
+
+    emailSignUpBtn.addEventListener("click", async () => {
+      await connectThen(async () => {
+        const email = emailIn.value.trim();
+        const password = passIn.value;
+        if (!email || !password) {
+          showCfgErr("请填写邮箱与密码。");
+          return;
+        }
+        const { data, error } = await supabase.auth.signUp({ email, password });
+        if (error) {
+          showCfgErr(error.message);
+          return;
+        }
+        if (data.session) {
+          showCfgErr("");
+          configDialog.close();
+          return;
+        }
+        showCfgErr(
+          "账号已创建，但当前项目开启了邮箱确认，需点击邮件里的链接后才能登录。若希望免验证：在 Supabase Dashboard → Authentication → Providers → Email 关闭 Confirm email，再重新注册或登录。"
+        );
+      });
+    });
+
+    signOutBtn.addEventListener("click", async () => {
+      if (!supabase) return;
+      teardownRealtime();
+      await supabase.auth.signOut();
+    });
+
+    throwBtn.addEventListener("click", () => {
+      if (!supabase) return;
+      openWrite();
+    });
+
+    refreshBtn.addEventListener("click", () => refreshList());
+
+    writeClose.addEventListener("click", closeWrite);
+    writeCancel.addEventListener("click", closeWrite);
+    writeDialog.addEventListener("click", (e) => {
+      const r = writeDialog.getBoundingClientRect();
+      const inBox = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!inBox) closeWrite();
+    });
+
+    openClose.addEventListener("click", closeOpen);
+    openDialog.addEventListener("click", (e) => {
+      const r = openDialog.getBoundingClientRect();
+      const inBox = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!inBox) closeOpen();
+    });
+
+    writeForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!supabase) return;
+      const content = (contentIn.value || "").trim();
+      if (!content) return;
+      const user = await getUser();
+      if (!user) return;
+      const { data, error } = await supabase
+        .from("drift_bottles")
+        .insert({
+          author_user_id: user.id,
+          author_display_name: (authorIn.value || "").trim(),
+          title: (titleIn.value || "").trim(),
+          content
+        })
+        .select("id")
+        .maybeSingle();
+      if (error) {
+        alert(`投递失败：${error.message}`);
+        return;
+      }
+      closeWrite();
+      await refreshList(data?.id);
+      await openLetter(data.id);
+    });
+
+    fishBtn.addEventListener("click", async () => {
+      if (!supabase) return;
+      const { data, error } = await supabase.rpc("pick_random_drift_bottle");
+      if (error) {
+        alert(`捞瓶失败：${error.message}`);
+        return;
+      }
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!row) {
+        alert("海里暂时没有「别人的」漂流瓶。你可以先扔一只，或邀请朋友一起来。");
+        return;
+      }
+      await refreshList(row.id);
+      await openLetter(row.id);
+    });
+
+    commentForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!supabase || !currentOpenId) return;
+      const user = await getUser();
+      if (!user) return;
+      const body = (commentText.value || "").trim();
+      if (!body) return;
+      const { error } = await supabase.from("drift_bottle_comments").insert({
+        bottle_id: currentOpenId,
+        author_user_id: user.id,
+        author_display_name: (commentWho.value || "").trim(),
+        body
+      });
+      if (error) {
+        alert(`留言失败：${error.message}`);
+        return;
+      }
+      commentText.value = "";
+      await loadCommentsIntoModal(currentOpenId);
+      await refreshList(currentOpenId);
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const text = paperText.textContent || "";
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = "已复制";
+        setTimeout(() => (copyBtn.textContent = "复制信件内容"), 900);
+      } catch {
+        copyBtn.textContent = "复制失败";
+        setTimeout(() => (copyBtn.textContent = "复制信件内容"), 900);
+      }
+    });
+
+    deleteBottleBtn.addEventListener("click", async () => {
+      if (!supabase || !currentOpenId) return;
+      if (!confirm("确定删除这只漂流瓶及其全部留言？此操作不可恢复。")) return;
+      const { error } = await supabase.from("drift_bottles").delete().eq("id", currentOpenId);
+      if (error) {
+        alert(`删除失败：${error.message}`);
+        return;
+      }
+      closeOpen();
+      await refreshList();
+    });
+
+    initClient();
+  </script>
+</body>
+</html>
+
